@@ -1,0 +1,6 @@
+{
+  "name": "Pause Shield",
+  "description": "Stop digital arrest and fake police or CBI scams before money or personal data is lost. Quick safety check, urgent help buttons, and police evidence summary with zero data storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
