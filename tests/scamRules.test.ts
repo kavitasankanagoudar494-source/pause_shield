@@ -2,9 +2,16 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   EMPTY_ANSWERS,
+  MONEY_SENT_CHECKLIST,
   NEVER_SAFE_NOTE,
+  POLICE_VS_SCAMMER_ROWS,
+  SAFE_HANGUP_LINE,
+  SAMPLE_SCAM_DEMO,
+  SPOT_THE_SCAM_QUIZ,
   buildPoliceComplaintSummary,
+  buildSummaryFilename,
   evaluateRuleBasedAssessment,
+  formatAssessmentForSpeech,
   sanitizeAssessmentResult,
   validateAssessmentInput,
   validateEvidenceInput,
@@ -200,5 +207,48 @@ describe("Evidence for Police validation and summary", () => {
     assert.ok(summary.includes("1930"));
     assert.ok(summary.includes("cybercrime.gov.in"));
     assert.ok(summary.includes("screenshots"));
+  });
+});
+
+describe("Upgraded Pause Shield features", () => {
+  it("provides a safe hang-up line and valid sample scam demo", () => {
+    assert.ok(SAFE_HANGUP_LINE.includes("hanging up"));
+    const demoValidation = validateAssessmentInput(SAMPLE_SCAM_DEMO);
+    assert.equal(demoValidation.ok, true);
+    const demoResult = evaluateRuleBasedAssessment(
+      SAMPLE_SCAM_DEMO.answers,
+      SAMPLE_SCAM_DEMO.callerText
+    );
+    assert.equal(demoResult.riskLevel, "VERY HIGH RISK");
+  });
+
+  it("includes all 4 money-already-sent steps and police vs scammer comparison", () => {
+    const combined = MONEY_SENT_CHECKLIST.map((s) => `${s.title} ${s.detail}`).join(" ");
+    assert.equal(MONEY_SENT_CHECKLIST.length, 4);
+    assert.ok(combined.includes("1930"));
+    assert.ok(combined.toLowerCase().includes("bank"));
+    assert.ok(combined.toLowerCase().includes("screenshots"));
+    assert.ok(combined.includes("cybercrime.gov.in"));
+    assert.ok(POLICE_VS_SCAMMER_ROWS.length >= 4);
+  });
+
+  it("provides a 5-question Spot the Scam quiz that never calls a call safe", () => {
+    assert.equal(SPOT_THE_SCAM_QUIZ.length, 5);
+    for (const q of SPOT_THE_SCAM_QUIZ) {
+      assert.equal(q.options.length, 2);
+      assert.ok(q.correctIndex === 0 || q.correctIndex === 1);
+      assert.equal(q.explanation.toLowerCase().includes("definitely safe"), false);
+    }
+  });
+
+  it("formats assessment advice for read-aloud and generates a safe .txt filename", () => {
+    const res = evaluateRuleBasedAssessment(SAMPLE_SCAM_DEMO.answers, SAMPLE_SCAM_DEMO.callerText);
+    const spoken = formatAssessmentForSpeech(res);
+    assert.ok(spoken.includes("VERY HIGH RISK"));
+    assert.ok(spoken.includes("Step 1:"));
+    assert.ok(spoken.includes(NEVER_SAFE_NOTE));
+
+    const filename = buildSummaryFilename(new Date(2026, 11, 4));
+    assert.equal(filename, "pause-shield-complaint-2026-12-04.txt");
   });
 });

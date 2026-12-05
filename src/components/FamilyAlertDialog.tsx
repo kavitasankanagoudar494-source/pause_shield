@@ -117,7 +117,7 @@ export function FamilyAlertDialog({ isOpen, onClose }: FamilyAlertDialogProps) {
           <button
             type="button"
             onClick={handleCopy}
-            className="min-h-[52px] w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-blue-800 px-5 py-3 text-lg font-bold text-white hover:bg-blue-900 active:scale-[0.99] transition-all"
+            className="min-h-[52px] w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#0F294A] px-5 py-3 text-lg font-bold text-white hover:bg-[#163a68] active:scale-[0.99] transition-all"
           >
             {copied ? (
               <>

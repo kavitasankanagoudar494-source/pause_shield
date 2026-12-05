@@ -8,24 +8,24 @@
 
 ## The Solution
 
-**Pause Shield** is a calm, mobile-friendly, high-contrast web application built to interrupt the scam at the **hook stage** — before money or personal information is lost:
+**Pause Shield** is an elderly-friendly, calm navy-and-amber shield web app in plain English with large text, big buttons, and **Call 1930** always visible in the top bar:
 
-1. **Immediate Calming Anchor**: Leads with *"Pause. Don't pay or share anything yet."* and plain-English facts (*there is no "digital arrest" in Indian law*).
-2. **5 Large Yes/No Questions + Optional Message Box**: Accessible, large-button checklist designed for people who are scared and rushed, plus an optional box to paste or type what the caller said.
-3. **AI + Rule-Based Safety Check**: Uses Gemini on the server (`POST /api/assess`) to explain the risk level, warning signs, and 3 short next actions. If AI is unavailable or fails, it automatically falls back to a deterministic rule-based evaluation. It **never** tells a user that a call is definitely safe.
-4. **Urgent Action Buttons**:
-   - **Call 1930** (India's National Cyber Crime Helpline)
-   - **Alert a Family Member** with an editable ready-to-send message (Copy, WhatsApp, SMS, or native Share)
-   - **Report at cybercrime.gov.in**
-5. **Evidence for Police**: Collects **Caller's mobile number** (first field), date and time, what was said, and any UPI ID / bank account / link into a clear, copyable English complaint summary. Reminds users that the caller's number may be fake/spoofed, not to call it back, to report it on the government's **Sanchar Saathi (Chakshu)** portal, and to keep screenshots and call logs.
-6. **Zero Data Storage & Zero Tracking**: No databases, no analytics, no cookies, no `localStorage`, and no server-side logging of personal inputs. All API keys remain strictly server-side.
+1. **Simple 3-Button Home Screen**:
+   - **Someone is calling me**: Opens a focused **one-question-at-a-time** call check with huge `YES` / `NO` buttons, **Back** and **Home** navigation, quick **What do I say?** safe hang-up line, **30-second Pause and Breathe** timer, **Read aloud** button, **One-tap sample scam demo**, Gemini + rule-based assessment, colour-coded risk meter with text labels, and **Tell My Family** ready message. It **never** says a call is safe.
+   - **I already paid or shared details**: Opens the emergency recovery screen with a direct **Call 1930** button, **Read Steps Aloud**, interactive 4-step checklist (call `1930`, contact bank, save evidence, report at `cybercrime.gov.in`), and shortcuts to **Evidence for Police** and **Tell My Family**.
+   - **More help**: Opens a clean menu with **Back** and **Home** buttons for:
+     - **Evidence for Police** (10-digit Indian caller number first, optional international number, date/time, what was said, UPI/bank/link, copy & **download `.txt` complaint summary**, spoofed number warning, Sanchar Saathi Chakshu link, screenshot/call-log reminders)
+     - **5-Question "Spot the Scam" Quiz** (one question at a time with instant feedback)
+     - **Real Police vs Scammer** comparison
+     - **Safety Rules & Pause Tools**
+2. **Zero Data Storage & Zero Tracking**: No databases, no analytics, no cookies, no `localStorage`, and no server-side logging of personal inputs. All API keys remain strictly server-side.
 
 ## Project Structure
 
 - `server.ts` — Express server serving the React app and the stateless `/api/assess` endpoint using `@google/genai` (`gemini-4-hydrogen`) with automatic rule-based fallback.
-- `src/shared/scamRules.ts` — Input validation, deterministic rule-based scam assessment, safety invariant guard, and Police Evidence summary builder.
-- `src/components/` — Accessible, high-contrast React components (`CheckCallSection`, `EvidenceSection`, `EmergencyActions`, `FamilyAlertDialog`).
-- `tests/scamRules.test.ts` — Automated unit tests for validation, rule engine, safety guarantees, and complaint summary generation.
+- `src/shared/scamRules.ts` — Input validation, deterministic rule-based scam assessment, safety invariant guard, quiz/comparison/checklist data, speech formatting, and Police Evidence summary builder.
+- `src/components/` — Accessible, high-contrast React components (`CheckCallSection`, `PaidEmergencyScreen`, `MoreHelpScreen`, `SpotTheScamQuiz`, `EvidenceSection`, `PauseQuickTools`, `FamilyAlertDialog`, `ReadAloudButton`, `ScreenNav`).
+- `tests/scamRules.test.ts` — Automated unit tests for validation, rule engine, safety guarantees, quiz, speech helper, and complaint summary generation.
 
 ## Running Locally
 

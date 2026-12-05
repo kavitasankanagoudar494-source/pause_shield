@@ -402,3 +402,157 @@ export function buildPoliceComplaintSummary(input: EvidenceInput): string {
 
   return lines.join("\n");
 }
+
+export const SAFE_HANGUP_LINE =
+  "I do not handle legal or money matters on an unexpected call. I am hanging up now to speak with my family and verify on 1930.";
+
+export const GENERAL_SAFETY_SPEECH =
+  "Pause. Do not pay or share anything yet. Real police, CBI, or courts never arrest anyone on a phone or video call, and never ask for money, OTPs, or secrecy. Hang up now, call a trusted family member, or call helpline 1930.";
+
+export const SAMPLE_SCAM_DEMO: ValidatedAssessmentInput = {
+  answers: {
+    claimsPolice: "yes",
+    threatensArrest: "yes",
+    asksSecret: "yes",
+    asksStayOnCall: "yes",
+    asksMoneyOrOtp: "yes",
+  },
+  callerText:
+    "This is CBI Mumbai. A FedEx parcel with illegal items was booked in your name using your Aadhaar. You are under digital arrest. Stay on this video call, do not tell your family, and transfer Rs 50,000 via UPI for verification right now.",
+};
+
+export interface MoneySentStep {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+export const MONEY_SENT_CHECKLIST: MoneySentStep[] = [
+  {
+    id: "call-1930",
+    title: "Call 1930 immediately",
+    detail: "Report the payment within the first hour so cyber police can try to freeze the account.",
+  },
+  {
+    id: "contact-bank",
+    title: "Contact your bank right away",
+    detail: "Call your bank's official helpline or visit the branch to block UPI, cards, or netbanking and log a fraud dispute.",
+  },
+  {
+    id: "save-evidence",
+    title: "Save all evidence",
+    detail: "Take screenshots of the UPI transaction ID (UTR), bank receipt, chat messages, and call logs.",
+  },
+  {
+    id: "report-portal",
+    title: "Report at cybercrime.gov.in",
+    detail: "File an official complaint online and prepare your summary in Evidence for Police.",
+  },
+];
+
+export interface ComparisonRow {
+  topic: string;
+  realPolice: string;
+  scammer: string;
+}
+
+export const POLICE_VS_SCAMMER_ROWS: ComparisonRow[] = [
+  {
+    topic: "Arrests & Warrants",
+    realPolice: "Never arrest or question people by 'digital arrest' on a video call.",
+    scammer: "Claims you are under 'digital arrest' and threatens instant jail.",
+  },
+  {
+    topic: "Money & OTPs",
+    realPolice: "Never ask you to transfer money, pay 'verification' fees, or share OTPs.",
+    scammer: "Demands UPI transfers, bank details, or 'safe custody' deposits.",
+  },
+  {
+    topic: "Telling Your Family",
+    realPolice: "Allow you to speak freely with family members or a lawyer.",
+    scammer: "Orders you to keep the call secret from everyone around you.",
+  },
+  {
+    topic: "Staying on the Call",
+    realPolice: "Send official written notices or ask you to visit a real police station.",
+    scammer: "Forces you to keep your camera on and never hang up.",
+  },
+  {
+    topic: "Caller Number & Uniform",
+    realPolice: "Can be verified through your local police station or official helplines.",
+    scammer: "Uses fake caller IDs, spoofed numbers, and fake uniforms on video.",
+  },
+];
+
+export interface QuizQuestion {
+  id: string;
+  scenario: string;
+  options: [string, string];
+  correctIndex: 0 | 1;
+  explanation: string;
+}
+
+export const SPOT_THE_SCAM_QUIZ: QuizQuestion[] = [
+  {
+    id: "q1",
+    scenario:
+      "A caller in a police uniform on WhatsApp video says your Aadhaar is linked to a drug parcel and you are under 'digital arrest'.",
+    options: ["Scam — Hang Up Now", "Wait & Ask for More Details"],
+    correctIndex: 0,
+    explanation:
+      "Scam. 'Digital arrest' does not exist in Indian law. Real police never arrest anyone over WhatsApp or video calls.",
+  },
+  {
+    id: "q2",
+    scenario:
+      "Someone claiming to be from CBI tells you: 'Do not tell your children or spouse about this call, or they will also be arrested.'",
+    options: ["Keep Quiet to Stay Safe", "Scam — Hang Up & Tell Family"],
+    correctIndex: 1,
+    explanation:
+      "Scam. Scammers demand secrecy so your family cannot warn you. Real officers never forbid you from talking to family.",
+  },
+  {
+    id: "q3",
+    scenario:
+      "A caller asks you to transfer Rs 25,000 to a 'government verification account' and promises it will be refunded after checking.",
+    options: ["Scam — Never Send Money", "Send Small Amount to Verify"],
+    correctIndex: 0,
+    explanation:
+      "Scam. No government agency, RBI, or police officer ever asks you to transfer money to verify your innocence.",
+  },
+  {
+    id: "q4",
+    scenario:
+      "A caller gives a polite officer name and badge number, and says your bank account will be frozen in 10 minutes unless you stay on the line.",
+    options: ["Trust the Badge Number", "Hang Up & Check Independently"],
+    correctIndex: 1,
+    explanation:
+      "Hang up and check independently. Names, badge numbers, and caller IDs can all be faked. Never treat any unexpected call as safe.",
+  },
+  {
+    id: "q5",
+    scenario:
+      "After hanging up on a suspicious call, you want to check if your account or complaint is real. What is the safest next step?",
+    options: ["Call Back the Number That Rang You", "Call 1930 or Your Official Bank Number"],
+    correctIndex: 1,
+    explanation:
+      "Never call the suspicious number back — it may be spoofed. Call 1930 or your bank's official number from the back of your card.",
+  },
+];
+
+export function formatAssessmentForSpeech(result: AssessmentResult): string {
+  const signsText = result.warningSigns.join(" ");
+  const actionsText = result.actions
+    .map((action, index) => `Step ${index + 1}: ${action}`)
+    .join(" ");
+
+  return `${result.riskLevel}. ${result.headline} Warning signs: ${signsText} What to do now: ${actionsText} ${result.neverSafeNote}`;
+}
+
+export function buildSummaryFilename(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `pause-shield-complaint-${year}-${month}-${day}.txt`;
+}
+

@@ -4,6 +4,7 @@ import {
   Check,
   Clock,
   Copy,
+  Download,
   ExternalLink,
   PhoneCall,
   RotateCcw,
@@ -11,6 +12,7 @@ import {
 import {
   MAX_CALLER_TEXT_LENGTH,
   buildPoliceComplaintSummary,
+  buildSummaryFilename,
   validateEvidenceInput,
 } from "../shared/scamRules";
 
@@ -102,6 +104,21 @@ export function EvidenceSection({
     } catch {
       setCopied(false);
     }
+  }
+
+  function handleDownloadSummary() {
+    if (!summary) {
+      return;
+    }
+    const blob = new Blob([summary], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = buildSummaryFilename();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -319,23 +336,34 @@ export function EvidenceSection({
                 Your Police Complaint Summary
               </h3>
 
-              <button
-                type="button"
-                onClick={handleCopySummary}
-                className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-800 px-5 py-2.5 text-lg font-bold text-white hover:bg-blue-900 transition-colors"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <span>Summary Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-5 h-5 shrink-0" aria-hidden="true" />
-                    <span>Copy Summary</span>
-                  </>
-                )}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F294A] px-5 py-2.5 text-base sm:text-lg font-bold text-white hover:bg-[#163a68] transition-colors"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span>Summary Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-5 h-5 shrink-0" aria-hidden="true" />
+                      <span>Copy Summary</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadSummary}
+                  className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[#0F294A] bg-amber-50 px-5 py-2.5 text-base sm:text-lg font-bold text-[#0F294A] hover:bg-amber-100 transition-colors"
+                >
+                  <Download className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>Download Summary (.txt)</span>
+                </button>
+              </div>
             </div>
 
             <pre className="whitespace-pre-wrap break-words rounded-xl border border-slate-300 bg-slate-50 p-5 text-base sm:text-lg leading-relaxed text-slate-950 font-sans">
